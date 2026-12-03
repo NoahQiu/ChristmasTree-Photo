@@ -6,6 +6,24 @@ Source repositories: [GitHub](https://github.com/NoahQiu/ChristmasTree-Photo) ·
 
 A browser based 3D Christmas tree for up to 20 personal photos. It uses Three.js for the scene and MediaPipe Hands for optional camera gestures. The on screen controls work without a camera.
 
+## One-line local setup
+
+Install Git and Python 3.7 or newer first. Run the appropriate line in the folder where you want to keep the project:
+
+macOS Terminal:
+
+```bash
+git clone https://github.com/NoahQiu/ChristmasTree-Photo.git && cd ChristmasTree-Photo && python3 start_local.py
+```
+
+Windows PowerShell (including 5.1):
+
+```powershell
+git clone https://github.com/NoahQiu/ChristmasTree-Photo.git; if ($LASTEXITCODE -eq 0) { Set-Location ChristmasTree-Photo; python start_local.py }
+```
+
+If GitHub is slow to reach, replace the repository URL with `https://gitee.com/noahq/ChristmasTree-Photo.git`. The script prints the absolute photo folder path and local URL. Put photos in that folder, open the printed URL, and leave the terminal running. Press `Ctrl+C` to stop. If `python` is unavailable on Windows, use `py -3` in its place. If the project folder already exists, start from inside it instead of cloning over your photos.
+
 ## Run locally
 
 1. Install Python 3.7 or newer.

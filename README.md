@@ -51,6 +51,24 @@ ChristmasTree-Photo/
 
 ## 🚀 快速开始
 
+### 一行下载并启动
+
+先安装 Git 和 Python 3.7 或更新版本，在希望存放项目的目录打开终端，然后复制对应的一整行命令。以下使用 Gitee 地址；若访问 GitHub 更快，可将命令中的 `https://gitee.com/noahq/ChristmasTree-Photo.git` 换成 `https://github.com/NoahQiu/ChristmasTree-Photo.git`。
+
+macOS 终端：
+
+```bash
+git clone https://gitee.com/noahq/ChristmasTree-Photo.git && cd ChristmasTree-Photo && python3 start_local.py
+```
+
+Windows PowerShell（兼容系统自带的 PowerShell 5.1）：
+
+```powershell
+git clone https://gitee.com/noahq/ChristmasTree-Photo.git; if ($LASTEXITCODE -eq 0) { Set-Location ChristmasTree-Photo; python start_local.py }
+```
+
+命令会下载完整源码并启动本机服务。终端会打印 **照片文件夹的绝对路径** 和 **本机访问地址**；按实际输出打开浏览器，通常是 `http://127.0.0.1:8765/`。把照片复制到打印出的文件夹后，页面会自动识别。保持终端运行，按 `Ctrl+C` 停止。若 Windows 的 `python` 命令不可用，可将上面命令末尾的 `python` 改为 `py -3`。已有同名项目文件夹时，先进入该文件夹运行 `python3 start_local.py`（macOS）或 `python start_local.py`（Windows），不要重新克隆覆盖照片。
+
 ### 1. 放入照片
 将 1～20 张 `.jpg`、`.jpeg`、`.png` 或 `.webp` 图片放入 `photos/`。图片按文件名排序；建议用 `01.jpg`、`02.jpg` 等名称控制顺序。超过 20 张时只使用排序后的前 20 张。页面约每 4 秒检查一次照片目录的变化，自动更新新增、删除或同名替换的照片，无需刷新或重启。未放满 20 张时，其余卡片显示圣诞主题占位图；自动展示只播放真实照片。
 
