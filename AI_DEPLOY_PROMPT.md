@@ -1,6 +1,6 @@
 # 用 AI 助手在本机部署
 
-将下方整段文字复制到支持操作本机终端的 AI 编程工具中。中国大陆用户如无法访问 GitHub，可使用本项目的 Gitee 镜像地址。
+将下方整段文字复制到支持操作本机终端的 AI 编程工具中。
 
 ```text
 请在我的电脑上部署 Photo Christmas Tree。源码仓库：https://github.com/NoahQiu/PhotoChristmasTree
