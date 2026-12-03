@@ -1,8 +1,8 @@
-# Photo Christmas Tree
+# ChristmasTree-Photo · 圣诞照片树
 
 [简体中文](README.md)
 
-Source repositories: [GitHub](https://github.com/NoahQiu/PhotoChristmasTree) · [Gitee](https://gitee.com/noahq/PhotoChristmasTree)
+Source repositories: [GitHub](https://github.com/NoahQiu/ChristmasTree-Photo) · [Gitee](https://gitee.com/noahq/ChristmasTree-Photo)
 
 A browser based 3D Christmas tree for up to 20 personal photos. It uses Three.js for the scene and MediaPipe Hands for optional camera gestures. The on screen controls work without a camera.
 
@@ -13,7 +13,7 @@ A browser based 3D Christmas tree for up to 20 personal photos. It uses Three.js
 3. Run `python3 start_local.py` on macOS, or `py -3 start_local.py` on Windows. If `py` is unavailable, try `python start_local.py`.
 4. Open the URL printed by the script. It normally starts at `http://127.0.0.1:8765/`; an occupied port makes it choose the next available port. The page checks the photo folder about every four seconds and updates automatically. Only the first 20 files in filename order are used.
 
-Hold both hands fully open for three seconds to start the ambient slideshow. Release or change the gesture, then hold both hands open for another three seconds to stop it and return to single hand controls. Each cycle shows the stars for two seconds and one real photo for three seconds. The on screen Auto Show button and `4` key provide the same toggle.
+Allow camera access to use gestures. A fist shows the tree, one open hand shows the stars, and a thumb-and-index pinch opens a photo. To start the ambient slideshow, open both hands with all fingers visible and hold for about three seconds; the camera status shows a countdown. To exit, lower or change your hands first, then open both hands again for about three seconds. Keeping the original pose does not toggle it repeatedly. After exiting, single-hand gestures work again. The slideshow starts in the star scene, waits about two seconds, shows each real photo for about three seconds, returns to the stars for about two seconds, and repeats in filename order. At least one real photo is required. The on-screen Auto Show button and `4` key provide the same toggle; other scene controls also stop the slideshow.
 
 The script prints the absolute photo folder path. Personal photos are ignored by Git. Runtime libraries and fonts are included, so local use does not require a CDN, Node.js, or npm.
 

@@ -3,9 +3,9 @@
 将下方整段文字复制到支持操作本机终端的 AI 编程工具中。
 
 ```text
-请在我的电脑上部署 Photo Christmas Tree。源码仓库任选一个可访问的地址：
-GitHub：https://github.com/NoahQiu/PhotoChristmasTree
-Gitee：https://gitee.com/noahq/PhotoChristmasTree
+请在我的电脑上部署 ChristmasTree-Photo（圣诞照片树）。源码仓库任选一个可访问的地址：
+GitHub：https://github.com/NoahQiu/ChristmasTree-Photo
+Gitee：https://gitee.com/noahq/ChristmasTree-Photo
 
 请直接执行以下工作，并在结束时给我照片文件夹的绝对路径和本机访问地址：
 
