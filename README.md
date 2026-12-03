@@ -1,0 +1,106 @@
+# ✨ Photo Christmas Tree · 3D 家庭记忆圣诞树
+
+[English](README.en.md)
+
+一个基于 **Three.js (WebGL + UnrealBloomPass)** 与 **MediaPipe Hands** 手势识别的 3D 交互式 LED 圣诞树展示应用。可在浏览器中展示最多 20 张个人照片。
+
+---
+
+## 🌟 核心特性
+
+- **24K 黄金 Bling 3D 圣诞树**：由程序化黄金摄影棚环境贴图（PMREM）、金属质感金球、红绿宝石球、装饰方块及随机闪烁的星芒粒子构成，配合半分辨率 `UnrealBloomPass` 呈现温润的金色辉光。
+- **唯美 3D 透视落雪**：近景至远景纵深飘雪与深空星尘。
+- **3 种交互状态**：
+  1. **状态 1（圣诞树形态）**：3D 树体微转动与随机闪光，支持手势挥动或拖拽控制旋转方向与快慢。
+  2. **状态 2（漫天繁星扩散态）**：树上所有光点、亮球与拍立得向全屏 3D 空间爆发扩散。
+  3. **状态 3（拍立得照片特写）**：选中的照片从树上对应位置由远及近、从小变大飞出至屏幕中央，带有轻柔呼吸微动态。
+- **隔空手势控制（支持 macOS iPhone 连续互通相机 & 移动设备前置相机）**：
+  - ✊ **握拳**：切换至状态 1（圣诞树）
+  - 🖐 **张开手掌**：切换至状态 2（漫天繁星）
+  - 🤏 **食指与大拇指捏合**：触发状态 3（弹出拍立得照片卡）
+  - 👋 **左右挥手**：控制圣诞树旋转方向与速度
+- **自动照片展示**：双手十指张开保持 3 秒进入自动模式；放下或改变手势后，再次保持 3 秒退出，恢复单手交互。自动模式中繁星停留 2 秒、照片完整展示 3 秒，按文件名顺序循环播放实际照片。也可点击“自动展示”按钮或按 `4` 切换。
+- **跨设备屏幕操作**：页面下方可点选圣诞树、繁星、照片；鼠标或手指拖动可旋转。无摄像头时也能使用。
+
+---
+
+## 📁 目录结构
+
+```text
+ChristmasTree/
+├── index.html                  # 主入口页面（零构建，直接运行）
+├── start_local.py              # macOS / Windows 本机启动与照片自动发现
+├── serve_https.py              # 局域网 HTTPS 服务（可选）
+├── css/
+│   └── style.css               # 样式与拍立得过场动画
+├── js/
+│   ├── config.js               # 占位照片与场景/手势参数配置
+│   ├── tree-scene.js           # Three.js 3D 渲染、Bloom 与粒子动画引擎
+│   ├── gesture-controller.js   # MediaPipe Hands 摄像头与手势识别模块
+│   └── main.js                 # 事件绑定与键盘/触控兜底交互
+├── photos/                     # 放置个人照片（已在 .gitignore 中忽略）
+├── vendor/                     # 本地 Three.js、MediaPipe 与字体资源
+├── THIRD_PARTY_NOTICES.md      # 第三方依赖许可
+├── LICENSE                     # MIT 开源协议
+└── README.md
+```
+
+---
+
+## 🚀 快速开始
+
+### 1. 放入照片
+将 1～20 张 `.jpg`、`.jpeg`、`.png` 或 `.webp` 图片放入 `photos/`。图片按文件名排序；建议用 `01.jpg`、`02.jpg` 等名称控制顺序。超过 20 张时只使用排序后的前 20 张。页面约每 4 秒检查一次照片目录的变化，自动更新新增、删除或同名替换的照片，无需刷新或重启。未放满 20 张时，其余卡片显示圣诞主题占位图；自动展示只播放真实照片。
+
+`photos/` 已被 `.gitignore` 忽略；公开源码时不会包含个人照片。
+
+### 2. 本机运行（macOS / Windows）
+需要 Python 3.7 或更新版本。启动脚本只监听本机地址，并在终端打印照片文件夹路径和访问地址：
+
+```bash
+# macOS
+python3 start_local.py
+
+# Windows（如 python 命令不可用，可试 py）
+python start_local.py
+```
+通常访问 `http://127.0.0.1:8765/`；若 8765 已被占用，脚本会尝试后续端口，并打印实际地址。保持终端运行即可使用，按 `Ctrl+C` 停止。
+
+想交给 AI 编程工具自动部署，可复制 [AI 部署提示词](AI_DEPLOY_PROMPT.md)。
+
+这是浏览器应用，在 macOS、Windows、iOS、Android、鸿蒙等系统上使用时，需要支持 WebGL 和 JavaScript 模块的现代浏览器。相机手势识别还需要浏览器支持 WebAssembly，并在本机 `localhost` 或可信 HTTPS 地址授权相机。实际性能取决于设备的图形能力；若浏览器不支持 WebGL，页面无法显示 3D 场景。
+
+### 3. 局域网 iPad / 手机访问（HTTPS）
+先在 Mac 的网络设置中查出局域网 IP（例如 `192.168.1.10`），生成包含该 IP 的本地 TLS 证书：
+
+```bash
+sh scripts/generate-local-tls.sh 192.168.1.10
+```
+
+把示例 IP 换成当前 Mac 的地址，再启动 HTTPS 服务：
+
+```bash
+python3 serve_https.py --host 192.168.1.10 --port 8765 \
+  --cert "$HOME/Library/Application Support/ChristmasTree/tls/server.crt" \
+  --key "$HOME/Library/Application Support/ChristmasTree/tls/server.key"
+```
+其他设备访问 `https://<Mac 的局域网 IP>:8765/`。首次使用时，将生成的 `root.cer` 传到设备并安装；在 iPhone/iPad 上还需进入“设置 → 通用 → 关于本机 → 证书信任设置”，为该本地 CA 开启完全信任。CA 私钥保存在项目目录之外，不要发送 `root.key` 或 `server.key`。Mac 的 IP 变化后，重新运行证书生成命令并重启服务。局域网服务没有登录保护；同一网络中能访问该地址的设备也能查看展示的照片，请勿直接将此端口映射到公网。
+
+---
+
+## ⌨️ 键盘快捷键（兜底控制）
+
+| 按键 | 功能 |
+|---|---|
+| `1` / `2` | 切换状态 1（圣诞树）/ 状态 2（漫天繁星） |
+| `3` / `空格` | 打开拍立得照片 / 切换下一张 |
+| `4` | 开始 / 停止自动照片展示 |
+| `Esc` | 关闭拍立得照片 |
+| `←` / `→` / `R` | 改变旋转方向 |
+| `↑` / `↓` | 加快 / 减慢旋转速度 |
+
+---
+
+## 📄 开源协议
+
+本项目代码基于 [MIT License](LICENSE) 开源；随项目提供的库与字体分别遵循 [第三方许可](THIRD_PARTY_NOTICES.md)。运行时无需从外部 CDN 加载这些依赖。

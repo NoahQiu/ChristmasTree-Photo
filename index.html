@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Merry Christmas · 3D 家庭记忆圣诞树</title>
+  <style>
+    /* 关键布局：即使外部样式表首次未加载，也要锁定画布和摄像头位置。 */
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #03040a; }
+    #webgl-container { position: fixed; inset: 0; overflow: hidden; touch-action: none; }
+    #webgl-container canvas { display: block; width: 100%; height: 100%; }
+    .header-title { position: fixed; top: 24px; left: 0; right: 0; z-index: 20; text-align: center; pointer-events: none; }
+    .header-title h1 { margin: 0; color: #f6d365; font: 500 clamp(20px, 3vw, 40px) Georgia, serif; letter-spacing: .2em; }
+    .hint-pill { position: fixed; top: 78px; left: 50%; transform: translateX(-50%); z-index: 20; color: #e4c078; font: 12px sans-serif; white-space: nowrap; }
+    .scene-controls { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 25; display: flex; gap: 6px; padding: 6px; border-radius: 100px; background: #11151e; }
+    .scene-controls button { min-height: 40px; white-space: nowrap; }
+    .cam-widget { position: fixed; right: 16px; bottom: 16px; z-index: 30; color: #f8e7b8; font: 12px sans-serif; }
+    .cam-preview-wrap { position: relative; width: 112px; height: 84px; overflow: hidden; }
+    #cam-video, #cam-overlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .cam-modal, .photo-modal { position: fixed; inset: 0; display: none; }
+    .cam-modal.show, .photo-modal.show { display: flex; align-items: center; justify-content: center; z-index: 50; background: rgba(2, 3, 8, .8); }
+    .polaroid-card { width: min(82vw, 400px); padding: 16px 16px 34px; background: #fffdf7; text-align: center; }
+    .polaroid-frame img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+    @media (max-width: 640px) {
+      .hint-pill { display: none; }
+      .cam-widget { bottom: 76px; }
+      .scene-controls { max-width: calc(100vw - 16px); gap: 2px; }
+      .scene-controls button { padding: 0 6px; font-size: 11px; }
+    }
+  </style>
+  <link rel="stylesheet" href="./css/style.css?v=3" />
+  <script>
+    window.addEventListener('load', () => {
+      const ready = getComputedStyle(document.documentElement)
+        .getPropertyValue('--christmas-style-ready').trim();
+      if (ready) return;
+      const retry = document.createElement('link');
+      retry.rel = 'stylesheet';
+      retry.href = `./css/style.css?v=3&retry=${Date.now()}`;
+      document.head.appendChild(retry);
+    }, { once: true });
+  </script>
+</head>
+<body>
+  <div id="webgl-container"></div>
+
+  <div class="header-title">
+    <h1>MERRY CHRISTMAS</h1>
+  </div>
+  <div class="hint-pill">✊ 握拳：圣诞树 · 🖐 张开：繁星 · 🤏 捏合：照片 · 🙌 双手张开 3 秒：自动展示开关</div>
+
+  <nav class="scene-controls" aria-label="场景控制">
+    <button type="button" data-scene-action="tree" aria-pressed="true">🎄 圣诞树</button>
+    <button type="button" data-scene-action="stars" aria-pressed="false">✨ 繁星</button>
+    <button type="button" data-scene-action="photo">📸 照片</button>
+    <button type="button" data-scene-action="auto" aria-pressed="false">▶ 自动展示</button>
+  </nav>
+
+  <!-- 右下角摄像头手势监测角标 -->
+  <div class="cam-widget">
+    <div class="cam-preview-wrap" id="cam-preview-wrap">
+      <video id="cam-video" playsinline muted autoplay></video>
+      <canvas id="cam-overlay" width="160" height="120"></canvas>
+    </div>
+    <div class="cam-status-pill" id="cam-status-pill" title="点击选择摄像头">
+      <span class="cam-dot" id="cam-dot"></span>
+      <span id="cam-label">正在查找摄像头...</span>
+    </div>
+  </div>
+
+  <!-- 摄像头选择面板 -->
+  <div class="cam-modal" id="cam-modal">
+    <div class="cam-panel" id="cam-panel">
+      <h3>📷 选择摄像头</h3>
+      <p class="tip">
+        手势识别需要摄像头权限，并在 <code>http://localhost</code> 或可信 <code>https://</code> 下打开本页面。Mac 用户也可以选择 iPhone 连续互通相机。
+      </p>
+      <div class="cam-list" id="cam-list"></div>
+      <div class="cam-actions">
+        <button class="cam-btn" id="btn-cam-refresh">🔄 刷新设备列表</button>
+        <button class="cam-btn" id="btn-cam-toggle">👁 隐藏/显示小窗</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 状态3：拍立得照片卡 -->
+  <div class="photo-modal" id="photo-modal">
+    <div class="polaroid-card">
+      <div class="polaroid-frame">
+        <img id="modal-img" src="" alt="Family Photo" />
+      </div>
+      <div class="polaroid-caption" id="modal-caption">2026 Moment</div>
+    </div>
+  </div>
+
+  <!-- Three.js r147 + PostProcessing (UnrealBloomPass) -->
+  <script src="./vendor/three/build/three.min.js"></script>
+  <script src="./vendor/three/examples/js/shaders/CopyShader.js"></script>
+  <script src="./vendor/three/examples/js/shaders/LuminosityHighPassShader.js"></script>
+  <script src="./vendor/three/examples/js/postprocessing/EffectComposer.js"></script>
+  <script src="./vendor/three/examples/js/postprocessing/RenderPass.js"></script>
+  <script src="./vendor/three/examples/js/postprocessing/ShaderPass.js"></script>
+  <script src="./vendor/three/examples/js/postprocessing/UnrealBloomPass.js"></script>
+  <!-- MediaPipe Hands 手势识别 -->
+  <script src="./vendor/mediapipe/hands/hands.js"></script>
+
+  <script type="module" src="./js/main.js?v=10"></script>
+</body>
+</html>

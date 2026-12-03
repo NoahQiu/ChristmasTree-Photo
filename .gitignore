@@ -1,0 +1,19 @@
+# 个人家庭照片（防止开源时误提交私人照片）
+photos/*
+!photos/.gitkeep
+
+# 系统与临时文件
+.DS_Store
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+*.log
+.env
+.env.*
+.venv/
+node_modules/
+__pycache__/
+*.pyc
