@@ -6,7 +6,11 @@ Source repositories: [GitHub](https://github.com/NoahQiu/ChristmasTree-Photo) ·
 
 A browser based 3D Christmas tree for up to 20 personal photos. It uses Three.js for the scene and MediaPipe Hands for optional camera gestures. The on screen controls work without a camera.
 
-## One-line local setup
+## Deploy with an AI assistant
+
+Copy the [AI deployment prompt](AI_DEPLOY_PROMPT.md) into an assistant that can use files and a terminal on your computer. It should download and run the app, verify the local page, then report the photo folder and actual local URL. A chat-only assistant can use the same prompt to guide you, but should state clearly that it has not deployed the app itself.
+
+## Manual one-line setup
 
 Install Git and Python 3.7 or newer first. Run the appropriate line in the folder where you want to keep the project:
 

@@ -51,7 +51,11 @@ ChristmasTree-Photo/
 
 ## 🚀 快速开始
 
-### 一行下载并启动
+### 交给 AI 在本机部署
+
+将 [可复制的 AI 部署指令](AI_DEPLOY_PROMPT.md) 发给具备本机文件和终端权限的 AI 助手。它应下载项目、检查环境、启动服务、验证页面，并告诉你照片文件夹的绝对路径和实际访问地址。若 AI 只有聊天能力，同一指令会让它逐步指导你操作，不会把指导误报成已完成部署。
+
+### 手动下载并启动（备用）
 
 先安装 Git 和 Python 3.7 或更新版本，在希望存放项目的目录打开终端，然后复制对应的一整行命令。以下使用 Gitee 地址；若访问 GitHub 更快，可将命令中的 `https://gitee.com/noahq/ChristmasTree-Photo.git` 换成 `https://github.com/NoahQiu/ChristmasTree-Photo.git`。
 
@@ -86,7 +90,7 @@ python start_local.py
 ```
 通常访问 `http://127.0.0.1:8765/`；若 8765 已被占用，脚本会尝试后续端口，并打印实际地址。保持终端运行即可使用，按 `Ctrl+C` 停止。
 
-想交给 AI 编程工具自动部署，可复制 [AI 部署提示词](AI_DEPLOY_PROMPT.md)。
+想让 AI 带你完成部署，可复制 [AI 部署指令](AI_DEPLOY_PROMPT.md)。
 
 这是浏览器应用，在 macOS、Windows、iOS、Android、鸿蒙等系统上使用时，需要支持 WebGL 和 JavaScript 模块的现代浏览器。相机手势识别还需要浏览器支持 WebAssembly，并在本机 `localhost` 或可信 HTTPS 地址授权相机。实际性能取决于设备的图形能力；若浏览器不支持 WebGL，页面无法显示 3D 场景。
 
