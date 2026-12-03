@@ -3,11 +3,13 @@
 将下方整段文字复制到支持操作本机终端的 AI 编程工具中。
 
 ```text
-请在我的电脑上部署 Photo Christmas Tree。源码仓库：https://github.com/NoahQiu/PhotoChristmasTree
+请在我的电脑上部署 Photo Christmas Tree。源码仓库任选一个可访问的地址：
+GitHub：https://github.com/NoahQiu/PhotoChristmasTree
+Gitee：https://gitee.com/noahq/PhotoChristmasTree
 
 请直接执行以下工作，并在结束时给我照片文件夹的绝对路径和本机访问地址：
 
-1. 在适合当前操作系统的用户目录下载或克隆公开仓库。若已有同名目录，先检查现有内容，不要覆盖我的照片。
+1. 从上面可访问的地址，在适合当前操作系统的用户目录下载或克隆公开仓库。若已有同名目录，先检查现有内容，不要覆盖我的照片。
 2. 检查 Python 3.7 或更新版本是否可用。macOS 优先使用 python3，Windows 优先使用 py -3，其次 python。若版本过旧或没有 Python，说明需要安装的官方版本和最短安装步骤，然后继续完成能执行的部分。
 3. 创建项目内的 photos 文件夹（如果已存在则保留），告诉我它的绝对路径。只在本机读取这个文件夹，不要上传或提交我的照片。
 4. 在项目目录运行 start_local.py，让服务持续运行。读取程序输出的实际端口，不要预设一定是 8765。

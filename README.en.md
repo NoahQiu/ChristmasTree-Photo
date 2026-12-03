@@ -2,6 +2,8 @@
 
 [简体中文](README.md)
 
+Source repositories: [GitHub](https://github.com/NoahQiu/PhotoChristmasTree) · [Gitee](https://gitee.com/noahq/PhotoChristmasTree)
+
 A browser based 3D Christmas tree for up to 20 personal photos. It uses Three.js for the scene and MediaPipe Hands for optional camera gestures. The on screen controls work without a camera.
 
 ## Run locally

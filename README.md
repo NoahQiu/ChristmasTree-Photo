@@ -2,6 +2,8 @@
 
 [English](README.en.md)
 
+源码仓库：[GitHub](https://github.com/NoahQiu/PhotoChristmasTree) · [Gitee](https://gitee.com/noahq/PhotoChristmasTree)
+
 一个基于 **Three.js (WebGL + UnrealBloomPass)** 与 **MediaPipe Hands** 手势识别的 3D 交互式 LED 圣诞树展示应用。可在浏览器中展示最多 20 张个人照片。
 
 ---
