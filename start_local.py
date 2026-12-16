@@ -2,7 +2,11 @@
 
 import argparse
 import errno
+import ipaddress
 import json
+import re
+import socket
+import subprocess
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -13,6 +17,67 @@ PROJECT_DIR = Path(__file__).resolve().parent
 PHOTO_DIR = PROJECT_DIR / "photos"
 PHOTO_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 MAX_PHOTOS = 20
+LAN_NETWORKS = (
+    ipaddress.IPv4Network("10.0.0.0/8"),
+    ipaddress.IPv4Network("172.16.0.0/12"),
+    ipaddress.IPv4Network("192.168.0.0/16"),
+)
+
+
+def is_lan_ipv4(value):
+    """Return True if value is a standard RFC 1918 private IPv4 address."""
+    try:
+        addr = ipaddress.IPv4Address(value)
+    except ipaddress.AddressValueError:
+        return False
+    return any(addr in net for net in LAN_NETWORKS)
+
+
+def detect_lan_ips():
+    """Detect active LAN IPv4 addresses, prioritizing the default route IP."""
+    candidates = []
+
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+            sock.connect(("192.0.2.1", 80))
+            candidates.append(sock.getsockname()[0])
+    except OSError:
+        pass
+
+    try:
+        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            candidates.append(info[4][0])
+    except OSError:
+        pass
+
+    for cmd in (["ifconfig"], ["ip", "-4", "addr"]):
+        try:
+            output = subprocess.check_output(cmd, text=True, stderr=subprocess.DEVNULL)
+        except (OSError, subprocess.CalledProcessError):
+            continue
+        for match in re.findall(r"\binet\s+(\d+\.\d+\.\d+\.\d+)\b", output):
+            candidates.append(match)
+        break
+
+    seen = set()
+    result = []
+    for ip in candidates:
+        if ip not in seen and is_lan_ipv4(ip):
+            seen.add(ip)
+            result.append(ip)
+    return result
+
+
+def bind_http_server(bind_host, start_port, handler, max_attempts=10):
+    """Bind ThreadingHTTPServer on start_port or the next available port."""
+    for port in range(start_port, start_port + max_attempts):
+        try:
+            server = ThreadingHTTPServer((bind_host, port), handler)
+            return server, port
+        except OSError as error:
+            if error.errno != errno.EADDRINUSE:
+                raise
+    raise SystemExit(f"No free port found in {start_port}-{start_port + max_attempts - 1}")
 
 
 def list_photos():
@@ -98,23 +163,33 @@ class PhotoHandler(SimpleHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument(
+        "--lan",
+        action="store_true",
+        help="Listen on all interfaces (0.0.0.0) for LAN HTTP viewing without camera",
+    )
+    parser.add_argument(
+        "--host",
+        help="Explicit bind address (defaults to 127.0.0.1, or 0.0.0.0 with --lan)",
+    )
     args = parser.parse_args()
 
+    bind_host = args.host or ("0.0.0.0" if args.lan else "127.0.0.1")
     photos = list_photos()
     handler = partial(PhotoHandler, directory=str(PROJECT_DIR))
-    for port in range(args.port, args.port + 10):
-        try:
-            server = ThreadingHTTPServer(("127.0.0.1", port), handler)
-            break
-        except OSError as error:
-            if error.errno != errno.EADDRINUSE:
-                raise
-    else:
-        raise SystemExit("No free local port found in the next 10 ports")
+    server, port = bind_http_server(bind_host, args.port, handler)
 
     print(f"照片目录：{PHOTO_DIR}", flush=True)
     print(f"已找到 {len(photos)} 张图片；最多展示前 {MAX_PHOTOS} 张。", flush=True)
     print(f"本机访问地址：http://127.0.0.1:{port}/", flush=True)
+    if bind_host != "127.0.0.1":
+        lan_ips = detect_lan_ips() if bind_host == "0.0.0.0" else [bind_host]
+        if lan_ips:
+            for ip in lan_ips:
+                print(f"局域网访问地址（仅触屏/浏览）：http://{ip}:{port}/", flush=True)
+        else:
+            print(f"已监听 {bind_host}:{port}，请使用本机局域网 IP 访问。", flush=True)
+        print("提示：手机/iPad 如需使用摄像头手势，请改用 python3 serve_https.py。", flush=True)
     print("添加照片后页面会自动更新；按 Ctrl+C 停止服务。", flush=True)
     try:
         server.serve_forever()

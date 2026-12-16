@@ -1,6 +1,6 @@
 # ChristmasTree-Photo · 圣诞照片树
 
-[简体中文](README.md)
+[简体中文](README.md) · Current version: **v1.1.0** ([Changelog](CHANGELOG.md))
 
 Source repositories: [GitHub](https://github.com/NoahQiu/ChristmasTree-Photo) · [Gitee](https://gitee.com/noahq/ChristmasTree-Photo)
 
@@ -40,6 +40,11 @@ Allow camera access to use gestures. A fist shows the tree, one open hand shows 
 The script prints the absolute photo folder path. Personal photos are ignored by Git. Runtime libraries and fonts are included, so local use does not require a CDN, Node.js, or npm.
 
 Use a modern browser with WebGL and JavaScript modules on macOS, Windows, iOS, Android, or HarmonyOS. Camera gestures also require WebAssembly, camera permission, and a secure browser context (`localhost` or trusted HTTPS). Device performance and browser support vary; the on screen controls provide the same main actions when gestures are unavailable.
+
+## Access from other devices on your LAN
+
+- **Touch / viewing only (HTTP, no certificate required):** run `python3 start_local.py --lan` (or `py -3 start_local.py --lan` on Windows) and open the printed `http://<LAN-IP>:8765/` URL on your phone or tablet.
+- **With camera gestures (HTTPS):** run `python3 serve_https.py` (requires `openssl`). It automatically detects your active LAN IPv4 addresses, generates or renews the server certificate when your IP changes, and prints the `https://<LAN-IP>:8765/` URLs and `root.cer` path. On a new device, install and trust `root.cer` once; subsequent IP changes only require restarting `serve_https.py`. Do not expose the port to the public internet, and allow the port in your OS firewall if needed.
 
 For an AI coding assistant, see the [local deployment prompt](AI_DEPLOY_PROMPT.md).
 

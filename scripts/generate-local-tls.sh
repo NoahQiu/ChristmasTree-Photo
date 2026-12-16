@@ -1,20 +1,21 @@
 #!/bin/sh
 set -eu
 
-if [ "$#" -ne 1 ]; then
-  echo "Usage: sh scripts/generate-local-tls.sh <Mac LAN IPv4 address>" >&2
+if [ "$#" -lt 1 ]; then
+  echo "Usage: sh scripts/generate-local-tls.sh <LAN IPv4 address> [additional IPv4 addresses...]" >&2
   exit 2
 fi
 
 ip_addr="$1"
-python3 - "$ip_addr" <<'PY'
+python3 - "$@" <<'PY'
 import ipaddress
 import sys
 
-try:
-    ipaddress.IPv4Address(sys.argv[1])
-except ipaddress.AddressValueError:
-    raise SystemExit("Expected an IPv4 address, for example 192.168.1.10")
+for raw in sys.argv[1:]:
+    try:
+        ipaddress.IPv4Address(raw)
+    except ipaddress.AddressValueError:
+        raise SystemExit(f"Expected an IPv4 address, got: {raw}")
 PY
 
 cert_dir="${HOME}/Library/Application Support/ChristmasTree/tls"
@@ -49,8 +50,12 @@ keyUsage = critical,digitalSignature,keyEncipherment
 extendedKeyUsage = serverAuth
 subjectAltName = @alt_names
 [alt_names]
-IP.1 = $ip_addr
 EOF
+idx=1
+for addr in "$@"; do
+  printf 'IP.%d = %s\n' "$idx" "$addr" >> "$cert_dir/server.ext"
+  idx=$((idx + 1))
+done
 openssl genrsa -out "$cert_dir/server.key" 3072
 openssl req -new -sha256 -key "$cert_dir/server.key" \
   -out "$cert_dir/server.csr" -subj "/CN=$ip_addr"

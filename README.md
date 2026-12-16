@@ -1,6 +1,6 @@
 # ✨ ChristmasTree-Photo · 圣诞照片树
 
-[English](README.en.md)
+[English](README.en.md) · 当前版本：**v1.1.0**（[更新日志](CHANGELOG.md)）
 
 源码仓库：[GitHub](https://github.com/NoahQiu/ChristmasTree-Photo) · [Gitee](https://gitee.com/noahq/ChristmasTree-Photo)
 
@@ -94,21 +94,33 @@ python start_local.py
 
 这是浏览器应用，在 macOS、Windows、iOS、Android、鸿蒙等系统上使用时，需要支持 WebGL 和 JavaScript 模块的现代浏览器。相机手势识别还需要浏览器支持 WebAssembly，并在本机 `localhost` 或可信 HTTPS 地址授权相机。实际性能取决于设备的图形能力；若浏览器不支持 WebGL，页面无法显示 3D 场景。
 
-### 3. 局域网 iPad / 手机访问（HTTPS）
-先在 Mac 的网络设置中查出局域网 IP（例如 `192.168.1.10`），生成包含该 IP 的本地 TLS 证书：
+### 3. 局域网 iPad / 手机访问
 
-```bash
-sh scripts/generate-local-tls.sh 192.168.1.10
-```
+根据是否需要在手机或平板上开启摄像头手势，有两种启动方式：
 
-把示例 IP 换成当前 Mac 的地址，再启动 HTTPS 服务：
+- **方式 A（推荐，支持摄像头手势 · 一键 HTTPS）**：
+  直接运行以下任一命令，脚本会自动探测本机当前所有局域网 IP（有线/无线），并在 IP 变化时自动复用本地 CA 重新签发服务端证书：
 
-```bash
-python3 serve_https.py --host 192.168.1.10 --port 8765 \
-  --cert "$HOME/Library/Application Support/ChristmasTree/tls/server.crt" \
-  --key "$HOME/Library/Application Support/ChristmasTree/tls/server.key"
-```
-其他设备访问 `https://<Mac 的局域网 IP>:8765/`。首次使用时，将生成的 `root.cer` 传到设备并安装；在 iPhone/iPad 上还需进入“设置 → 通用 → 关于本机 → 证书信任设置”，为该本地 CA 开启完全信任。CA 私钥保存在项目目录之外，不要发送 `root.key` 或 `server.key`。Mac 的 IP 变化后，重新运行证书生成命令并重启服务。局域网服务没有登录保护；同一网络中能访问该地址的设备也能查看展示的照片，请勿直接将此端口映射到公网。
+  ```bash
+  # macOS
+  python3 serve_https.py
+
+  # Windows（需已安装 OpenSSL，如 Git for Windows 自带）
+  py -3 serve_https.py
+  ```
+
+  终端会打印所有局域网访问地址（例如 `https://192.168.1.10:8765/`）和根证书 `root.cer` 的路径。首次在新设备上使用时，将 `root.cer` 传到设备并安装；在 iPhone/iPad 上还需进入“设置 → 通用 → 关于本机 → 证书信任设置”，为该本地 CA 开启完全信任。之后即使电脑更换了局域网 IP，重启 `serve_https.py` 即可自动适配，无需重新安装 `root.cer`。
+
+- **方式 B（仅触屏浏览照片 · 免证书 HTTP）**：
+  如果不需要在手机/平板上使用摄像头，只需加上 `--lan` 参数即可直接通过 HTTP 访问：
+
+  ```bash
+  python3 start_local.py --lan
+  ```
+
+  其他设备直接打开终端打印的 `http://<局域网IP>:8765/` 即可。
+
+如仍需手动指定单个或多个 IP 生成证书，也可使用 `sh scripts/generate-local-tls.sh <IP1> [IP2 ...]` 配合 `--host` / `--cert` / `--key` 参数。CA 私钥保存在项目目录之外，不要发送 `root.key` 或 `server.key`。局域网服务没有登录保护；同一网络中能访问该地址的设备也能查看展示的照片，请勿直接将此端口映射到公网。若其他设备无法连接，请检查系统防火墙是否放行对应端口。
 
 ---
 
