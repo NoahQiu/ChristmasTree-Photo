@@ -1,6 +1,6 @@
 # ChristmasTree-Photo · 圣诞照片树
 
-[简体中文](README.md) · Current version: **v1.2.1** ([Changelog](CHANGELOG.md))
+[简体中文](README.md) · Current version: **v1.3.0** ([Changelog](CHANGELOG.md))
 
 Source repositories: [GitHub](https://github.com/NoahQiu/ChristmasTree-Photo) · [Gitee](https://gitee.com/noahq/ChristmasTree-Photo)
 

@@ -120,7 +120,7 @@ export function createBgmPlayer({ customTracks = [], onStateChange } = {}) {
 
   function notify() {
     if (typeof onStateChange === 'function') {
-      onStateChange({ playing, userMuted, custom: tracks.length > 0 });
+      onStateChange({ playing, enabled: !userMuted, userMuted, custom: tracks.length > 0 });
     }
   }
 
@@ -357,7 +357,7 @@ export function createBgmPlayer({ customTracks = [], onStateChange } = {}) {
       audioEl.src = tracks[trackIndex % tracks.length];
     }
     audioEl.play().catch(() => {
-      if (playing) startSynth();
+      // 浏览器拦截自动播放时保持开启意图，等待首次用户交互后恢复播放
     });
     return true;
   }
@@ -400,8 +400,17 @@ export function createBgmPlayer({ customTracks = [], onStateChange } = {}) {
   }
 
   function unlockFromGesture() {
-    if (userMuted || playing) return;
-    start({ fromUserToggle: false });
+    if (userMuted) return;
+    if (!playing) {
+      start({ fromUserToggle: false });
+      return;
+    }
+    if (tracks.length && audioEl && audioEl.paused) {
+      audioEl.play().catch(() => {});
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
   }
 
   document.addEventListener('visibilitychange', () => {

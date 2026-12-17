@@ -1,7 +1,7 @@
-import { PHOTO_LIST } from './config.js?v=4';
-import { createTreeScene } from './tree-scene.js?v=5';
+import { PHOTO_LIST } from './config.js?v=5';
+import { createTreeScene } from './tree-scene.js?v=6';
 import { createGestureController } from './gesture-controller.js?v=6';
-import { createBgmPlayer } from './bgm-player.js?v=2';
+import { createBgmPlayer } from './bgm-player.js?v=3';
 
 async function fetchBgmManifest() {
   try {
@@ -30,8 +30,27 @@ async function fetchPhotoManifest() {
   }
 }
 
+function shuffleArray(items) {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
 function fillPhotoSlots(found) {
-  return PHOTO_LIST.map((placeholder, index) => found[index] || placeholder);
+  if (!found.length) return PHOTO_LIST;
+  // 先确保每张真实照片都至少出现一次，再用随机打乱的现成照片填满全部 20 个相框
+  const slots = [];
+  while (slots.length < PHOTO_LIST.length) {
+    const batch = shuffleArray(found);
+    for (const photo of batch) {
+      if (slots.length >= PHOTO_LIST.length) break;
+      slots.push(photo);
+    }
+  }
+  return shuffleArray(slots);
 }
 
 function startApp(initialPhotos, customBgmTracks = []) {
@@ -66,12 +85,15 @@ function startApp(initialPhotos, customBgmTracks = []) {
 
   const bgmPlayer = createBgmPlayer({
     customTracks: customBgmTracks,
-    onStateChange: ({ playing, userMuted }) => {
+    onStateChange: ({ enabled }) => {
       if (!bgmButton) return;
-      bgmButton.setAttribute('aria-pressed', String(playing));
-      bgmButton.textContent = playing ? '🎵 音乐' : (userMuted ? '🔇 静音' : '🎵 音乐');
+      bgmButton.setAttribute('aria-pressed', String(enabled));
+      bgmButton.textContent = enabled ? '🎵 音乐' : '🔇 静音';
     },
   });
+
+  // 默认开启 BGM；若被浏览器自动播放策略挂起，则在首次交互时自动恢复
+  bgmPlayer.start({ fromUserToggle: false });
 
   function unlockBgm(event) {
     if (event.target && event.target.closest && event.target.closest('[data-scene-action="bgm"]')) {

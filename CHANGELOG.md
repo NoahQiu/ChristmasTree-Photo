@@ -2,6 +2,13 @@
 
 All notable changes to **ChristmasTree-Photo** are documented in this file.
 
+## [v1.3.0] - 2026-12-17
+
+### Improved
+- **BGM 默认开启**：默认保持音乐开启状态，页面加载即尝试播放；若受浏览器自动播放策略限制，则在首次点击/触控/按键时无缝自动响起（[js/bgm-player.js](js/bgm-player.js)、[js/main.js](js/main.js)）。
+- **照片随机填满全树相框**：当 `photos/` 中的照片不足 20 张时，先保证每张真实照片都出现，再从已有照片中随机打乱填满全部 20 个拍立得相框，营造满满一年的回忆感（[js/main.js](js/main.js)）。
+- **树体下端更加饱满**：优化 [js/tree-scene.js](js/tree-scene.js) 的高度加权采样与底部下摆轮廓，并在 [js/config.js](js/config.js) 提升金球、宝石球、装饰方块与星芒粒子数量，消除底部稀疏感。
+
 ## [v1.2.1] - 2026-12-17
 
 ### Improved

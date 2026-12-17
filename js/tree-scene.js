@@ -1,4 +1,4 @@
-import { PHOTO_LIST as DEFAULT_PHOTO_LIST, SCENE_CONFIG } from './config.js?v=4';
+import { PHOTO_LIST as DEFAULT_PHOTO_LIST, SCENE_CONFIG } from './config.js?v=5';
 
 const THREE = window.THREE;
 
@@ -111,11 +111,13 @@ export function createTreeScene(container, photoList = DEFAULT_PHOTO_LIST) {
   const { treeHeight, treeBaseRadius, treeBottomY, counts } = SCENE_CONFIG;
 
   function sampleTreeAndScatter(radiusBias = 1.0) {
-    const hNorm = Math.pow(Math.random(), 0.78);
+    // 随圆锥表面积加权采样高度，避免底部因半径大而显得稀疏
+    const hNorm = 1 - Math.pow(Math.random(), 0.48);
     const y = treeBottomY + hNorm * treeHeight;
     const layerWave = 1 + 0.08 * Math.sin(hNorm * Math.PI * 7);
-    const maxR = treeBaseRadius * (1 - hNorm * 0.94) * layerWave * radiusBias;
-    const r = maxR * (0.28 + 0.72 * Math.sqrt(Math.random()));
+    const skirtBoost = 1 + 0.1 * Math.pow(1 - hNorm, 2);
+    const maxR = treeBaseRadius * (1 - hNorm * 0.94) * layerWave * skirtBoost * radiusBias;
+    const r = maxR * (0.22 + 0.78 * Math.sqrt(Math.random()));
     const theta = Math.random() * Math.PI * 2;
 
     const treePos = new THREE.Vector3(Math.cos(theta) * r, y, Math.sin(theta) * r);

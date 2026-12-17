@@ -10,11 +10,11 @@ export const SCENE_CONFIG = {
   treeBottomY: -6.8,
   defaultRotSpeed: 0.28,
   counts: {
-    goldBalls: 520,
-    redBalls: 130,
-    greenBalls: 75,
-    cubes: 340,
-    ledSparkles: 520,
+    goldBalls: 700,
+    redBalls: 175,
+    greenBalls: 110,
+    cubes: 460,
+    ledSparkles: 700,
     snow: 950,
     bgStars: 500
   },
