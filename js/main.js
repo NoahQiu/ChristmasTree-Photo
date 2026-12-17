@@ -1,6 +1,19 @@
 import { PHOTO_LIST } from './config.js?v=4';
 import { createTreeScene } from './tree-scene.js?v=5';
 import { createGestureController } from './gesture-controller.js?v=6';
+import { createBgmPlayer } from './bgm-player.js?v=1';
+
+async function fetchBgmManifest() {
+  try {
+    const response = await fetch('./bgm-manifest.json', { cache: 'no-store' });
+    if (!response.ok) return [];
+    const found = await response.json();
+    if (!Array.isArray(found)) return [];
+    return found.filter(src => typeof src === 'string' && src.startsWith('./music/'));
+  } catch (_) {
+    return [];
+  }
+}
 
 async function fetchPhotoManifest() {
   try {
@@ -21,7 +34,7 @@ function fillPhotoSlots(found) {
   return PHOTO_LIST.map((placeholder, index) => found[index] || placeholder);
 }
 
-function startApp(initialPhotos) {
+function startApp(initialPhotos, customBgmTracks = []) {
   const THREE = window.THREE;
   const container = document.getElementById('webgl-container');
   const treeApp = createTreeScene(container, fillPhotoSlots(initialPhotos));
@@ -45,13 +58,33 @@ function startApp(initialPhotos) {
 
   const sceneControls = document.querySelector('.scene-controls');
   const autoButton = sceneControls.querySelector('[data-scene-action="auto"]');
+  const bgmButton = sceneControls.querySelector('[data-scene-action="bgm"]');
   autoButton.disabled = !treeApp.getPhotoCount();
   let autoActive = false;
   let autoTimer = null;
   let nextAutoIndex = 0;
 
+  const bgmPlayer = createBgmPlayer({
+    customTracks: customBgmTracks,
+    onStateChange: ({ playing, userMuted }) => {
+      if (!bgmButton) return;
+      bgmButton.setAttribute('aria-pressed', String(playing));
+      bgmButton.textContent = playing ? '🎵 音乐' : (userMuted ? '🔇 静音' : '🎵 音乐');
+    },
+  });
+
+  function unlockBgm(event) {
+    if (event.target && event.target.closest && event.target.closest('[data-scene-action="bgm"]')) {
+      return;
+    }
+    bgmPlayer.unlockFromGesture();
+  }
+  window.addEventListener('pointerdown', unlockBgm, { passive: true });
+  window.addEventListener('keydown', unlockBgm, { passive: true });
+
   function syncControls(mode) {
     sceneControls.querySelectorAll('[aria-pressed]').forEach(control => {
+      if (control === bgmButton) return;
       control.setAttribute('aria-pressed', String(
         autoActive ? control === autoButton :
           control.dataset.sceneAction === (mode === 2 ? 'stars' : 'tree')
@@ -100,7 +133,9 @@ function startApp(initialPhotos) {
     const button = event.target.closest('button[data-scene-action]');
     if (!button) return;
     const action = button.dataset.sceneAction;
-    if (action === 'auto') {
+    if (action === 'bgm') {
+      bgmPlayer.toggle();
+    } else if (action === 'auto') {
       toggleAutoShow();
     } else if (action === 'photo') {
       stopAutoShow();
@@ -187,7 +222,10 @@ function startApp(initialPhotos) {
     else if (e.key === 'ArrowUp') treeApp.adjustSpeed(1);
     else if (e.key === 'ArrowDown') treeApp.adjustSpeed(-1);
     else if (e.key === 'r' || e.key === 'R') treeApp.toggleDirection();
+    else if (e.key === 'm' || e.key === 'M') bgmPlayer.toggle();
   });
 }
 
-fetchPhotoManifest().then(found => startApp(found || []));
+Promise.all([fetchPhotoManifest(), fetchBgmManifest()]).then(([foundPhotos, foundTracks]) => {
+  startApp(foundPhotos || [], foundTracks || []);
+});

@@ -1,10 +1,10 @@
 # ChristmasTree-Photo · 圣诞照片树
 
-[简体中文](README.md) · Current version: **v1.1.0** ([Changelog](CHANGELOG.md))
+[简体中文](README.md) · Current version: **v1.2.0** ([Changelog](CHANGELOG.md))
 
 Source repositories: [GitHub](https://github.com/NoahQiu/ChristmasTree-Photo) · [Gitee](https://gitee.com/noahq/ChristmasTree-Photo)
 
-A browser based 3D Christmas tree for up to 20 personal photos. It uses Three.js for the scene and MediaPipe Hands for optional camera gestures. The on screen controls work without a camera.
+A browser based 3D Christmas tree for up to 20 personal photos. It uses Three.js for the scene, MediaPipe Hands for optional camera gestures, and a built-in Web Audio Christmas music box (or custom audio files placed in `music/`) for background music. The on screen controls work without a camera, and press `M` or click the Music button to toggle BGM.
 
 ## Deploy with an AI assistant
 

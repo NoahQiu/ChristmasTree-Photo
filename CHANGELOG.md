@@ -2,6 +2,14 @@
 
 All notable changes to **ChristmasTree-Photo** are documented in this file.
 
+## [v1.2.0] - 2026-12-17
+
+### Added
+- 新增 **圣诞背景音乐（BGM）** 氛围支持（[js/bgm-player.js](js/bgm-player.js)）：
+  - **开箱即用**：内置基于 Web Audio API 合成的温暖八音盒/钢片琴风格圣诞组曲（*We Wish You a Merry Christmas*、*Jingle Bells*、*Silent Night*），无需外部音频文件或 CDN，首次点击/触控/按键页面时自动开始播放。
+  - **自定义音乐支持**：可在 `music/` 目录放入 `.mp3`、`.m4a`、`.aac`、`.wav`、`.ogg` 或 `.flac` 音频文件，服务端通过 `/bgm-manifest.json` 自动发现并循环播放。
+  - **界面与快捷键**：底部控制栏新增「🎵 音乐 / 🔇 静音」按钮，支持快捷键 `M` 随时开关。
+
 ## [v1.1.0] - 2026-12-17
 
 ### Added

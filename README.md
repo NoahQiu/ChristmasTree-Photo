@@ -1,6 +1,6 @@
 # ✨ ChristmasTree-Photo · 圣诞照片树
 
-[English](README.en.md) · 当前版本：**v1.1.0**（[更新日志](CHANGELOG.md)）
+[English](README.en.md) · 当前版本：**v1.2.0**（[更新日志](CHANGELOG.md)）
 
 源码仓库：[GitHub](https://github.com/NoahQiu/ChristmasTree-Photo) · [Gitee](https://gitee.com/noahq/ChristmasTree-Photo)
 
@@ -23,6 +23,7 @@
   - 👋 **左右挥手**：控制圣诞树旋转方向与速度
 - **自动照片展示**：双手十指张开保持约 3 秒可进入或退出自动模式；具体操作见下方“使用说明”。
 - **跨设备屏幕操作**：页面下方可点选圣诞树、繁星、照片；鼠标或手指拖动可旋转。无摄像头时也能使用。
+- **节日背景音乐（BGM）**：首次点击或触控页面后自动播放内置的圣诞八音盒组曲，也可在 `music/` 放入自己的 `.mp3`/`.m4a`/`.wav` 等音频文件；支持底部「🎵 音乐」按钮或 `M` 键随时开关。
 
 ---
 
@@ -152,6 +153,7 @@ python start_local.py
 | `Esc` | 关闭拍立得照片 |
 | `←` / `→` / `R` | 改变旋转方向 |
 | `↑` / `↓` | 加快 / 减慢旋转速度 |
+| `M` | 开启 / 静音背景音乐（BGM） |
 
 ---
 

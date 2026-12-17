@@ -17,6 +17,8 @@ PROJECT_DIR = Path(__file__).resolve().parent
 PHOTO_DIR = PROJECT_DIR / "photos"
 PHOTO_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 MAX_PHOTOS = 20
+MUSIC_DIR = PROJECT_DIR / "music"
+MUSIC_EXTENSIONS = {".mp3", ".m4a", ".aac", ".wav", ".ogg", ".flac"}
 LAN_NETWORKS = (
     ipaddress.IPv4Network("10.0.0.0/8"),
     ipaddress.IPv4Network("172.16.0.0/12"),
@@ -80,14 +82,25 @@ def bind_http_server(bind_host, start_port, handler, max_attempts=10):
     raise SystemExit(f"No free port found in {start_port}-{start_port + max_attempts - 1}")
 
 
-def list_photos():
-    PHOTO_DIR.mkdir(exist_ok=True)
+def _list_media(directory, extensions, create=False):
+    if create:
+        directory.mkdir(exist_ok=True)
+    elif not directory.is_dir():
+        return []
     return sorted(
-        (path for path in PHOTO_DIR.iterdir()
+        (path for path in directory.iterdir()
          if path.is_file() and not path.is_symlink()
-         and path.suffix.lower() in PHOTO_EXTENSIONS),
+         and path.suffix.lower() in extensions),
         key=lambda path: path.name.casefold(),
     )
+
+
+def list_photos():
+    return _list_media(PHOTO_DIR, PHOTO_EXTENSIONS, create=True)
+
+
+def list_bgm():
+    return _list_media(MUSIC_DIR, MUSIC_EXTENSIONS, create=False)
 
 
 def photo_record(path):
@@ -98,20 +111,28 @@ def photo_record(path):
     }
 
 
+def bgm_record(path):
+    details = path.stat()
+    return f"./music/{quote(path.name)}?v={details.st_mtime_ns}-{details.st_size}"
+
+
 class PhotoHandler(SimpleHTTPRequestHandler):
     def allowed_file(self):
         path = unquote(urlsplit(self.path).path)
-        if path in ("/", "/index.html", "/christmas-tree.html", "/photo-manifest.json"):
+        if path in ("/", "/index.html", "/christmas-tree.html", "/photo-manifest.json", "/bgm-manifest.json"):
             return True
         parts = path.split("/")
         if (not path.startswith("/") or "\\" in path or
                 any(part in ("", ".", "..") or part.startswith(".") for part in parts[1:])):
             return False
-        if len(parts) < 3 or parts[1] not in ("css", "js", "vendor", "photos"):
+        if len(parts) < 3 or parts[1] not in ("css", "js", "vendor", "photos", "music"):
             return False
         if parts[1] == "photos":
             return (len(parts) == 3 and
                     parts[2] in {photo.name for photo in list_photos()[:MAX_PHOTOS]})
+        if parts[1] == "music":
+            return (len(parts) == 3 and
+                    parts[2] in {track.name for track in list_bgm()})
         candidate = PROJECT_DIR.joinpath(*parts[1:])
         try:
             candidate.resolve().relative_to(PROJECT_DIR.resolve())
@@ -144,6 +165,21 @@ class PhotoHandler(SimpleHTTPRequestHandler):
                     # A photo can disappear while someone is replacing files.
                     continue
             body = json.dumps(photos, ensure_ascii=False).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        if path == "/bgm-manifest.json":
+            tracks = []
+            for track in list_bgm():
+                try:
+                    tracks.append(bgm_record(track))
+                except FileNotFoundError:
+                    continue
+            body = json.dumps(tracks, ensure_ascii=False).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Cache-Control", "no-store")
