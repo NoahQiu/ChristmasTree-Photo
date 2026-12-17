@@ -1,7 +1,7 @@
 import { PHOTO_LIST } from './config.js?v=4';
 import { createTreeScene } from './tree-scene.js?v=5';
 import { createGestureController } from './gesture-controller.js?v=6';
-import { createBgmPlayer } from './bgm-player.js?v=1';
+import { createBgmPlayer } from './bgm-player.js?v=2';
 
 async function fetchBgmManifest() {
   try {

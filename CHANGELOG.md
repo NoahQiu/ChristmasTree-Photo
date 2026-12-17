@@ -2,6 +2,13 @@
 
 All notable changes to **ChristmasTree-Photo** are documented in this file.
 
+## [v1.2.1] - 2026-12-17
+
+### Improved
+- 重构内置圣诞 BGM 音色与编排（[js/bgm-player.js](js/bgm-player.js)）：
+  - 旋律提升至清脆的 `C5–G6` 钢片琴/水晶风铃音区，加入金属钟琴泛音瞬态（“叮叮叮”质感）与句间高音星光闪烁音符。
+  - 新增 3.2 秒立体声空间混响（`ConvolverNode`）、立体声声像微调、柔和空灵铺底和弦与轻柔雪橇铃微光，营造更浓厚的冬夜圣诞氛围。
+
 ## [v1.2.0] - 2026-12-17
 
 ### Added
