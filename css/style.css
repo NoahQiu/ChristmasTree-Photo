@@ -334,7 +334,7 @@ canvas {
 
 .polaroid-card {
   position: relative;
-  width: min(82vw, 400px);
+  width: min(680px, calc(100vw - 32px), calc((100dvh - 96px) * 4 / 3));
   background: linear-gradient(165deg, #fffdf7 0%, #f7f2e4 100%);
   padding: 16px 16px 34px 16px;
   border-radius: 4px;

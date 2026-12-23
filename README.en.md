@@ -1,6 +1,6 @@
 # ChristmasTree-Photo · 圣诞照片树
 
-[简体中文](README.md) · Current version: **v1.3.0** ([Changelog](CHANGELOG.md))
+[简体中文](README.md) · Current version: **v1.4.0** ([Changelog](CHANGELOG.md))
 
 Source repositories: [GitHub](https://github.com/NoahQiu/ChristmasTree-Photo) · [Gitee](https://gitee.com/noahq/ChristmasTree-Photo)
 
@@ -44,7 +44,7 @@ Use a modern browser with WebGL and JavaScript modules on macOS, Windows, iOS, A
 ## Access from other devices on your LAN
 
 - **Touch / viewing only (HTTP, no certificate required):** run `python3 start_local.py --lan` (or `py -3 start_local.py --lan` on Windows) and open the printed `http://<LAN-IP>:8765/` URL on your phone or tablet.
-- **With camera gestures (HTTPS):** run `python3 serve_https.py` (requires `openssl`). It automatically detects your active LAN IPv4 addresses, generates or renews the server certificate when your IP changes, and prints the `https://<LAN-IP>:8765/` URLs and `root.cer` path. On a new device, install and trust `root.cer` once; subsequent IP changes only require restarting `serve_https.py`. Do not expose the port to the public internet, and allow the port in your OS firewall if needed.
+- **With camera gestures (HTTPS):** run `python3 serve_https.py --trust` (requires `openssl`). It automatically detects your active LAN IPv4 addresses, generates or renews the server certificate when your IP changes, trusts the local CA on your computer (once confirmed in the OS prompt) so local browser access has no security warning, and prints the `https://<LAN-IP>:8765/` URLs and `root.cer` path. On other devices (phones/tablets), install and trust `root.cer` once; subsequent IP changes only require restarting `serve_https.py`. Do not expose the port to the public internet, and allow the port in your OS firewall if needed.
 
 For an AI coding assistant, see the [local deployment prompt](AI_DEPLOY_PROMPT.md).
 

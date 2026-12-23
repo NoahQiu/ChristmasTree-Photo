@@ -2,6 +2,12 @@
 
 All notable changes to **ChristmasTree-Photo** are documented in this file.
 
+## [v1.4.0] - 2026-12-24
+
+### Improved
+- 将照片展示卡片的最大宽度从 400px 扩大 70% 至 680px，并根据视口宽高收缩，避免小屏幕溢出。同步更新首屏内联样式与样式表版本，减少首次加载时的尺寸跳动。
+- 局域网 HTTPS 服务新增 `--trust` 选项，可将本地根证书加入 macOS 或 Windows 当前用户的受信任证书存储，方便本机浏览器访问。其他设备仍需分别安装并信任根证书。
+
 ## [v1.3.0] - 2026-12-17
 
 ### Improved

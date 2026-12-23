@@ -19,7 +19,7 @@
     #cam-video, #cam-overlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
     .cam-modal, .photo-modal { position: fixed; inset: 0; display: none; }
     .cam-modal.show, .photo-modal.show { display: flex; align-items: center; justify-content: center; z-index: 50; background: rgba(2, 3, 8, .8); }
-    .polaroid-card { width: min(82vw, 400px); padding: 16px 16px 34px; background: #fffdf7; text-align: center; }
+    .polaroid-card { width: min(680px, calc(100vw - 32px), calc((100dvh - 96px) * 4 / 3)); padding: 16px 16px 34px; background: #fffdf7; text-align: center; }
     .polaroid-frame img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
     @media (max-width: 640px) {
       .hint-pill { display: none; }
@@ -28,7 +28,7 @@
       .scene-controls button { padding: 0 6px; font-size: 11px; }
     }
   </style>
-  <link rel="stylesheet" href="./css/style.css?v=3" />
+  <link rel="stylesheet" href="./css/style.css?v=4" />
   <script>
     window.addEventListener('load', () => {
       const ready = getComputedStyle(document.documentElement)
@@ -36,7 +36,7 @@
       if (ready) return;
       const retry = document.createElement('link');
       retry.rel = 'stylesheet';
-      retry.href = `./css/style.css?v=3&retry=${Date.now()}`;
+      retry.href = `./css/style.css?v=4&retry=${Date.now()}`;
       document.head.appendChild(retry);
     }, { once: true });
   </script>

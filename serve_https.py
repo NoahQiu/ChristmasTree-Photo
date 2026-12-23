@@ -147,6 +147,34 @@ def ensure_tls_certs(tls_dir, target_ips):
     return server_crt, server_key, root_cer
 
 
+def trust_local_ca(root_crt):
+    """Install and trust the local CA in the current user's OS certificate store."""
+    if not root_crt.is_file():
+        return
+    if sys.platform == "darwin":
+        keychain = str(Path.home() / "Library" / "Keychains" / "login.keychain-db")
+        exists = subprocess.run(
+            ["security", "find-certificate", "-c", "ChristmasTree Local CA", keychain],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        if exists.returncode == 0:
+            print("本机钥匙串已信任本地根证书 ChristmasTree Local CA。", flush=True)
+            return
+        print("正在将本地根证书导入 macOS 登录钥匙串（如弹出授权框请确认）...", flush=True)
+        subprocess.run(
+            ["security", "add-trusted-cert", "-r", "trustRoot", "-k", keychain, str(root_crt)],
+            check=True,
+        )
+        print("已在本机信任本地根证书，本机浏览器访问 HTTPS 将不再提示不安全。", flush=True)
+    elif os.name == "nt":
+        print("正在将本地根证书导入当前 Windows 用户的受信任根证书颁发机构（如弹出确认框请点“是”）...", flush=True)
+        subprocess.run(["certutil", "-user", "-addstore", "Root", str(root_crt)], check=True)
+        print("已在本机信任本地根证书，本机浏览器访问 HTTPS 将不再提示不安全。", flush=True)
+    else:
+        print(f"当前系统请手动导入并信任根证书：{root_crt}", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -156,6 +184,11 @@ def main():
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--cert", type=Path, help="Server certificate (optional)")
     parser.add_argument("--key", type=Path, help="Server private key (optional)")
+    parser.add_argument(
+        "--trust",
+        action="store_true",
+        help="Install and trust the local CA on this computer (macOS / Windows)",
+    )
     args = parser.parse_args()
 
     if bool(args.cert) != bool(args.key):
@@ -169,7 +202,10 @@ def main():
     if args.cert and args.key:
         cert_path, key_path = args.cert, args.key
     else:
-        cert_path, key_path, root_cer = ensure_tls_certs(default_tls_dir(), cert_ips)
+        tls_dir = default_tls_dir()
+        cert_path, key_path, root_cer = ensure_tls_certs(tls_dir, cert_ips)
+        if args.trust:
+            trust_local_ca(tls_dir / "root.crt")
 
     project_dir = Path(__file__).resolve().parent
     photos = list_photos()
@@ -191,6 +227,8 @@ def main():
         print(f"服务已启动：https://{bind_host}:{port}/", flush=True)
     if root_cer is not None:
         print(f"新设备首次使用请安装并信任根证书：{root_cer}", flush=True)
+        if not args.trust:
+            print("提示：若本机浏览器打开 https:// 提示不安全，可加 --trust 参数运行一次，或本机直接用 python3 start_local.py。", flush=True)
     print("若其他设备无法连接，请检查系统防火墙是否放行该端口；按 Ctrl+C 停止服务。", flush=True)
 
     try:

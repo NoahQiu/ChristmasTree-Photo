@@ -1,6 +1,6 @@
 # ✨ ChristmasTree-Photo · 圣诞照片树
 
-[English](README.en.md) · 当前版本：**v1.3.0**（[更新日志](CHANGELOG.md)）
+[English](README.en.md) · 当前版本：**v1.4.0**（[更新日志](CHANGELOG.md)）
 
 源码仓库：[GitHub](https://github.com/NoahQiu/ChristmasTree-Photo) · [Gitee](https://gitee.com/noahq/ChristmasTree-Photo)
 
@@ -103,14 +103,14 @@ python start_local.py
   直接运行以下任一命令，脚本会自动探测本机当前所有局域网 IP（有线/无线），并在 IP 变化时自动复用本地 CA 重新签发服务端证书：
 
   ```bash
-  # macOS
-  python3 serve_https.py
+  # macOS（加 --trust 可同时在本机钥匙串信任根证书，消除本机浏览器警告）
+  python3 serve_https.py --trust
 
   # Windows（需已安装 OpenSSL，如 Git for Windows 自带）
-  py -3 serve_https.py
+  py -3 serve_https.py --trust
   ```
 
-  终端会打印所有局域网访问地址（例如 `https://192.168.1.10:8765/`）和根证书 `root.cer` 的路径。首次在新设备上使用时，将 `root.cer` 传到设备并安装；在 iPhone/iPad 上还需进入“设置 → 通用 → 关于本机 → 证书信任设置”，为该本地 CA 开启完全信任。之后即使电脑更换了局域网 IP，重启 `serve_https.py` 即可自动适配，无需重新安装 `root.cer`。
+  终端会打印所有局域网访问地址（例如 `https://192.168.1.10:8765/`）和根证书 `root.cer` 的路径。加上 `--trust` 并在系统弹窗中确认一次后，**本机**浏览器打开 `https://` 也不会再提示不安全；之后即使更换 IP，重启服务也不需重新信任。首次在**手机/iPad 等其他设备**上使用时，将 `root.cer` 传到设备并安装；在 iPhone/iPad 上还需进入“设置 → 通用 → 关于本机 → 证书信任设置”，为该本地 CA 开启完全信任。之后即使电脑更换了局域网 IP，重启 `serve_https.py` 即可自动适配，无需重新安装 `root.cer`。
 
 - **方式 B（仅触屏浏览照片 · 免证书 HTTP）**：
   如果不需要在手机/平板上使用摄像头，只需加上 `--lan` 参数即可直接通过 HTTP 访问：
